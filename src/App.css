@@ -1369,3 +1369,13 @@ html {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.site-nav { gap: clamp(16px, 1.85vw, 32px); }
+.site-nav__divider { margin: 0; }
+.site-nav__external { color: var(--color-brand); gap: 6px; }
+@media (min-width: 64.01rem) and (max-width: 78rem) {
+  .site-header__inner { padding-inline: 3vw; gap: 14px; }
+  .site-nav { gap: 15px; }
+  .site-nav__link { font-size: 14px; }
+  .site-header__actions .btn { padding-inline: 16px; }
+}

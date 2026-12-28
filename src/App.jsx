@@ -218,7 +218,19 @@ export default function App() {
                 {item.label}
               </a>
             ))}
-            </nav>
+            <span className="site-nav__divider" aria-hidden="true" />
+            {['Webmail', 'Portal'].map(label => (
+              <a
+                key={label}
+                href={siteData.contact.external[label.toLowerCase()]}
+                className="site-nav__link site-nav__external"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {label} <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
 
           <div className="site-header__actions">
             <a
@@ -918,4 +930,3 @@ export default function App() {
     </>
   );
 }
-
