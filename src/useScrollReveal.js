@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 
 const targets = [
   '.partners h2', '.brand-tile', '.section-head__lead', '.text-mask', '.service-card',
-  '.gallery-header', '.gallery-tile', '.catalog-intro', '.catalog-tabs',
-  '.category-banner', '.product-card', '.catalog-more', '.about-copy',
+  '.gallery-header', '.catalog-intro', '.catalog-tabs',
+  '.category-banner', '.about-copy',
   '.client-tile', '.contact-item', '.contact-map', '.site-footer__top',
 ].join(', ');
 

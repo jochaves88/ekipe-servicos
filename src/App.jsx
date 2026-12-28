@@ -1,3 +1,4 @@
+import ScrollGallery from './ScrollGallery';
 import { useScrollReveal } from './useScrollReveal';
 import { usePageScroll } from './usePageScroll';
 import { useEffect, useMemo, useState } from 'react';
@@ -25,7 +26,6 @@ const NAV_SECTIONS = [
   { id: 'fale-conosco', label: 'Contato' },
 ];
 
-const INITIAL_PRODUCT_BATCH = 8;
 
 function buildProductWhatsappHref(productName) {
   const msg = encodeURIComponent(`Olá! Gostaria de consultar o produto: ${productName}`);
@@ -46,11 +46,10 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('inicio');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [galleryTab, setGalleryTab] = useState('tratamento');
+  const [galleryTab, setGalleryTab] = useState('todos');
 
-  const [selectedCategory, setSelectedCategory] = useState('pisoclean');
+  const [selectedCategory, setSelectedCategory] = useState('todos');
   const [searchQuery, setSearchQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(INITIAL_PRODUCT_BATCH);
 
   const [lightbox, setLightbox] = useState(null);
   const scrollToSection = usePageScroll(Boolean(lightbox));
@@ -95,6 +94,7 @@ export default function App() {
   );
 
   const activeServiceGallery = useMemo(() => {
+    if (galleryTab === 'todos') return siteData.services.flatMap(service => service.gallery);
     const svc = siteData.services.find((s) => s.id === galleryTab) || siteData.services[0];
     return svc.gallery;
   }, [galleryTab]);
@@ -102,7 +102,6 @@ export default function App() {
   const changeCategory = (id) => {
     setSelectedCategory(id);
     setSearchQuery('');
-    setVisibleCount(INITIAL_PRODUCT_BATCH);
   };
 
   useEffect(() => {
@@ -175,8 +174,6 @@ export default function App() {
     setHeroIndex((i) => (i + 1) % heroPhotos.length);
   };
 
-  const visibleProducts = filteredProducts.slice(0, visibleCount);
-  const hasMoreProducts = visibleCount < filteredProducts.length;
 
   return (
     <>
@@ -370,6 +367,7 @@ export default function App() {
               <div className="gallery-header">
                 <h3><MaskedText>Registros de serviços executados</MaskedText></h3>
                 <div className="segmented" role="tablist" aria-label="Filtrar galeria de serviços">
+                  <button type="button" role="tab" className="segmented__btn" aria-selected={galleryTab === 'todos'} onClick={() => setGalleryTab('todos')}>Todos</button>
                   {siteData.services.map((svc) => (
                     <button
                       key={svc.id}
@@ -386,13 +384,13 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="gallery-grid">
-                {activeServiceGallery.slice(0,4).map((photo, idx) => (
+              <ScrollGallery label="Serviços" next="#produtos">
+                {activeServiceGallery.map((photo, idx) => (
                   <button
                     key={photo.id}
                     type="button"
                     className="gallery-tile"
-                    aria-label={idx === 3 ? "Ver mais fotos" : `Ampliar ${photo.alt}`}
+                    aria-label={`Ampliar ${photo.alt}`}
                     onClick={() =>
                       openLightbox(
                         activeServiceGallery.map((p) => ({ src: p.src, title: p.alt })),
@@ -410,7 +408,7 @@ export default function App() {
                     />
                   </button>
                 ))}
-              </div>
+              </ScrollGallery>
             </div>
           </div>
         </section>
@@ -458,7 +456,6 @@ export default function App() {
                   onChange={(e) => {
                     setSelectedCategory('todos');
                     setSearchQuery(e.target.value);
-                    setVisibleCount(INITIAL_PRODUCT_BATCH);
                   }}
                 />
               </div>
@@ -510,14 +507,13 @@ export default function App() {
               </div>
             )}
 
-            {visibleProducts.length === 0 ? (
+            {filteredProducts.length === 0 ? (
               <div className="catalog-empty">
                 <p>Nenhum produto encontrado para &ldquo;{searchQuery}&rdquo;.</p>
               </div>
             ) : (
-              <>
-                <div className="products-grid">
-                  {visibleProducts.map((product, idx) => (
+              <ScrollGallery products label="Produtos" next="#sobre-nos">
+                  {filteredProducts.map((product, idx) => (
                     <article key={`${product.categoryId}-${product.name}`} className="product-card">
                       <button
                         type="button"
@@ -556,20 +552,7 @@ export default function App() {
                       </div>
                     </article>
                   ))}
-                </div>
-
-                {hasMoreProducts && (
-                  <div className="catalog-more">
-                    <button
-                      type="button"
-                      className="btn btn--secondary"
-                      onClick={() => setVisibleCount(filteredProducts.length)}
-                    >
-                      Mostrar todos os {filteredProducts.length} produtos desta seleção
-                    </button>
-                  </div>
-                )}
-              </>
+                </ScrollGallery>
             )}
           </div>
         </section>
