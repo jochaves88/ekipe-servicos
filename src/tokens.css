@@ -1,0 +1,95 @@
+:root {
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+
+  --text-display-s: clamp(2.125rem, 3.4vw + 0.5rem, 3.5rem);
+  --text-display: clamp(2.625rem, 4.4vw + 0.75rem, 4.75rem);
+  --text-section: clamp(2rem, 2.4vw + 0.85rem, 3.25rem);
+  --text-title: clamp(1.25rem, 0.7vw + 0.875rem, 1.5625rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.3125rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --color-error: oklch(52% 0.19 27);
+  --color-success: oklch(50% 0.12 150);
+
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Ekipe Serviços Brand Palette in OKLCH (Indigo #302782 + Gold #F9CB00) */
+  --color-paper: oklch(97.8% 0.006 278);
+  --color-paper-2: oklch(94.6% 0.011 278);
+  --color-paper-3: oklch(91.2% 0.015 278);
+  --color-surface-card: oklch(99.2% 0.003 278);
+  --color-ink: oklch(20.5% 0.042 278);
+  --color-ink-2: oklch(34.5% 0.036 278);
+  --color-muted: oklch(47.5% 0.024 278);
+  --color-rule: oklch(86.5% 0.015 278);
+  --color-rule-strong: oklch(76% 0.025 278);
+
+  --color-brand: oklch(30.8% 0.138 277);
+  --color-brand-deep: oklch(24.5% 0.118 277);
+  --color-brand-ink: oklch(97.8% 0.006 278);
+  --color-brand-muted: oklch(83% 0.025 278);
+  --color-brand-rule: oklch(44% 0.085 277);
+
+  --color-accent: oklch(84.2% 0.175 94);
+  --color-accent-hover: oklch(79.5% 0.172 91);
+  --color-accent-ink: oklch(20.5% 0.042 278);
+  --color-focus: oklch(48% 0.18 277);
+
+  --color-whatsapp: oklch(54% 0.165 148);
+  --color-whatsapp-hover: oklch(48% 0.155 148);
+  --color-whatsapp-ink: oklch(98.5% 0.006 148);
+
+  --color-overlay: oklch(16% 0.04 278 / 0.84);
+  --color-nav-bg: oklch(97.8% 0.006 278 / 0.94);
+
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --display-weight: 800;
+
+  --radius-card: 6px;
+  --radius-control: 6px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(20% 0.03 278 / 0.06);
+  --shadow-elevated: 0 14px 36px oklch(18% 0.04 278 / 0.14);
+  --tracking-display: -0.028em;
+  --nav-height: 76px;
+}
