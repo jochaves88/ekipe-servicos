@@ -1,6 +1,8 @@
+import { useScrollReveal } from './useScrollReveal';
+import { usePageScroll } from './usePageScroll';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowUp,
+  ArrowUp, ArrowRight, ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -19,18 +21,27 @@ const NAV_SECTIONS = [
   { id: 'inicio', label: 'Início' },
   { id: 'servicos', label: 'Serviços' },
   { id: 'produtos', label: 'Produtos' },
-  { id: 'sobre-nos', label: 'Sobre Nós' },
-  { id: 'fale-conosco', label: 'Fale Conosco' },
+  { id: 'sobre-nos', label: 'Sobre nós' },
+  { id: 'fale-conosco', label: 'Contato' },
 ];
 
-const INITIAL_PRODUCT_BATCH = 16;
+const INITIAL_PRODUCT_BATCH = 8;
 
 function buildProductWhatsappHref(productName) {
   const msg = encodeURIComponent(`Olá! Gostaria de consultar o produto: ${productName}`);
   return `https://api.whatsapp.com/send?phone=5567998313165&text=${msg}`;
 }
 
+function MaskedText({ children }) {
+  return (
+    <span className="text-mask">
+      <span>{children}</span>
+    </span>
+  );
+}
+
 export default function App() {
+  useScrollReveal();
   const [heroIndex, setHeroIndex] = useState(0);
   const [activeSection, setActiveSection] = useState('inicio');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -42,9 +53,14 @@ export default function App() {
   const [visibleCount, setVisibleCount] = useState(INITIAL_PRODUCT_BATCH);
 
   const [lightbox, setLightbox] = useState(null);
+  const scrollToSection = usePageScroll(Boolean(lightbox));
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  const heroPhotos = siteData.heroPhotos;
+  const heroPhotos = [
+    { ...siteData.heroPhotos[8], title: 'Tratamento e', highlight: 'polimento de pisos', copy: 'Recuperamos o brilho e protegemos o piso da sua casa, empresa ou condomínio em Mato Grosso do Sul.' },
+    { ...siteData.heroPhotos[7], title: 'Manutenção', highlight: 'predial', copy: 'Cuidamos da limpeza, dos reparos e da conservação de imóveis residenciais e comerciais.' },
+    { ...siteData.heroPhotos[6], title: 'Produtos para', highlight: 'pisos e piscinas', copy: 'Encontre produtos de limpeza, proteção e manutenção para cada tipo de superfície.' },
+  ];
   const activeHero = heroPhotos[heroIndex];
 
   const allProducts = useMemo(
@@ -83,9 +99,11 @@ export default function App() {
     return svc.gallery;
   }, [galleryTab]);
 
-  useEffect(() => {
+  const changeCategory = (id) => {
+    setSelectedCategory(id);
+    setSearchQuery('');
     setVisibleCount(INITIAL_PRODUCT_BATCH);
-  }, [selectedCategory, searchQuery]);
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -141,10 +159,8 @@ export default function App() {
   }, [lightbox]);
 
   const handleSelectBrand = (categoryKey) => {
-    setSelectedCategory(categoryKey);
-    setSearchQuery('');
-    const el = document.getElementById('produtos');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    changeCategory(categoryKey);
+    scrollToSection('produtos');
   };
 
   const openLightbox = (items, index) => {
@@ -191,26 +207,7 @@ export default function App() {
                 {item.label}
               </a>
             ))}
-            <span className="site-nav__divider" aria-hidden="true" />
-            <a
-              href={siteData.contact.external.webmail}
-              target="_blank"
-              rel="noreferrer"
-              className="site-nav__link site-nav__external"
-            >
-              Webmail
-              <ExternalLink size={14} aria-hidden="true" />
-            </a>
-            <a
-              href={siteData.contact.external.portal}
-              target="_blank"
-              rel="noreferrer"
-              className="site-nav__link site-nav__external"
-            >
-              Portal
-              <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          </nav>
+            </nav>
 
           <div className="site-header__actions">
             <a
@@ -219,8 +216,7 @@ export default function App() {
               rel="noreferrer"
               className="btn btn--secondary btn--compact"
             >
-              <MessageCircle size={16} aria-hidden="true" />
-              {siteData.contact.phoneDisplay}
+              <MessageCircle size={18} aria-hidden="true" /> Fale conosco
             </a>
 
             <button
@@ -272,120 +268,29 @@ export default function App() {
       </header>
 
       <main>
-        {/* 1. HERO — Stage Posture */}
-        <section id="inicio" className="hero">
-          <div className="container hero__grid">
-            <div className="hero__copy">
-              <div className="hero__rule" aria-hidden="true" />
-              <h1 className="hero__title">Seu piso bem tratado</h1>
-              <p className="lead hero__lead">
-                Tratamento de pisos, manutenção predial e produtos Pisoclean e piscinas no MS.
-              </p>
-              <div className="hero__actions">
-                <a
-                  href={siteData.contact.whatsappHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn--primary"
-                >
-                  <MessageCircle size={18} aria-hidden="true" />
-                  Solicitar orçamento no WhatsApp
-                </a>
-                <a href="#produtos" className="btn btn--secondary">
-                  Ver catálogo de produtos
-                </a>
-              </div>
 
-              <div className="hero__meta">
-                <span className="hero__meta-item">
-                  <MapPin size={15} aria-hidden="true" />
-                  Fátima do Sul, MS
-                </span>
-                <span className="hero__meta-item">
-                  <Phone size={15} aria-hidden="true" />
-                  {siteData.contact.phoneDisplay}
-                </span>
-                <span className="hero__meta-item">
-                  <Clock size={15} aria-hidden="true" />
-                  Seg a Sex, 7h30 às 17h30
-                </span>
+        <section id="inicio" className="showcase" aria-label="Soluções Ekipe">
+          <img className="cover" key={activeHero.id} src={activeHero.src} alt={activeHero.alt} fetchPriority="high" />
+          <div className="container showcase-inner">
+            <div className="pitch" aria-live="polite">
+              <div className="eyebrow">Ekipe Serviços</div>
+              <h1>{activeHero.title}<br/><span>{activeHero.highlight}</span></h1>
+              <p>{activeHero.copy}</p>
+              <div className="choices">
+                <a className="quote" href={siteData.contact.whatsappHref} target="_blank" rel="noreferrer">Solicitar orçamento <ArrowRight size={20}/></a>
+                <a className="browse" href={heroIndex === 2 ? '#servicos' : '#produtos'}>{heroIndex === 2 ? 'Ver serviços' : 'Ver produtos'}</a>
               </div>
             </div>
-
-            <div className="hero__stage">
-              <div className="hero__frame">
-                <img
-                  src={activeHero.src}
-                  alt={activeHero.alt}
-                  className="hero__img"
-                  width="960"
-                  height="600"
-                  onClick={() =>
-                    openLightbox(
-                      heroPhotos.map((p) => ({ src: p.src, title: p.alt })),
-                      heroIndex,
-                    )
-                  }
-                />
-              </div>
-
-              <div className="hero__stage-bar">
-                <p className="hero__caption">{activeHero.alt}</p>
-                <div className="hero__controls">
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={prevHero}
-                    aria-label="Foto anterior"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
-                  <span className="hero__counter">
-                    {String(heroIndex + 1).padStart(2, '0')} /{' '}
-                    {String(heroPhotos.length).padStart(2, '0')}
-                  </span>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={nextHero}
-                    aria-label="Próxima foto"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="hero__thumbs" role="tablist" aria-label="Fotos de serviços executados">
-                {heroPhotos.map((photo, idx) => (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={idx === heroIndex}
-                    aria-label={`Ver foto ${idx + 1}: ${photo.alt}`}
-                    className={`hero__thumb ${
-                      idx === heroIndex ? 'hero__thumb--active' : ''
-                    }`}
-                    onClick={() => setHeroIndex(idx)}
-                  >
-                    <img src={photo.src} alt="" width="120" height="90" />
-                  </button>
-                ))}
-              </div>
+            <div className="switcher">
+              <div className="progress">0{heroIndex+1}<span><i style={{width: ((heroIndex+1)/heroPhotos.length*100)+'%'}}/></span>03</div>
+              <button onClick={prevHero} aria-label="Destaque anterior"><ArrowLeft/></button>
+              <button onClick={nextHero} aria-label="Próximo destaque"><ArrowRight/></button>
             </div>
           </div>
         </section>
-
-        {/* 2. REPRESENTED BRANDS — Band */}
-        <section id="marcas" className="section section--tight section--band">
-          <div className="container">
-            <div className="section-head">
-              <h2 className="section-head__title">Melhores empresas que representamos</h2>
-              <p className="lead section-head__lead">
-                Clique em uma marca para abrir sua linha completa no catálogo de produtos.
-              </p>
-            </div>
-
+        <section id="marcas">
+          <div className="container partners">
+            <h2>Marcas que<br/> representamos</h2>
             <div className="brands-grid">
               {siteData.representedBrands.map((brand) => (
                 <button
@@ -393,7 +298,7 @@ export default function App() {
                   type="button"
                   className="brand-tile"
                   onClick={() => handleSelectBrand(brand.categoryKey)}
-                  aria-label={`Ver produtos da marca ${brand.name}`}
+                  aria-label={`Ver linha de produtos relacionada a ${brand.name}`}
                 >
                   <img
                     src={brand.src}
@@ -403,7 +308,7 @@ export default function App() {
                     width="170"
                     height="62"
                   />
-                  <span className="brand-tile__name">{brand.name}</span>
+
                 </button>
               ))}
             </div>
@@ -414,10 +319,10 @@ export default function App() {
         <section id="servicos" className="section">
           <div className="container">
             <div className="section-head">
-              <h2 className="section-head__title">Nossos serviços</h2>
+              <h2 className="section-head__title"><MaskedText>Nossos serviços</MaskedText></h2>
               <p className="lead section-head__lead">
-                Equipes especializadas em recuperação técnica de revestimentos e
-                conservação predial completa.
+                Recuperação de pisos e revestimentos, limpeza e
+                conservação de imóveis.
               </p>
             </div>
 
@@ -434,7 +339,7 @@ export default function App() {
                     />
                   </div>
                   <div className="service-card__body">
-                    <h3 className="service-card__title">{svc.title}</h3>
+                    <h3 className="service-card__title"><MaskedText>{svc.title}</MaskedText></h3>
                     <div className="service-card__rule" aria-hidden="true" />
                     <dl className="service-card__list">
                       {svc.details.map((d) => (
@@ -450,8 +355,7 @@ export default function App() {
                         className="btn btn--secondary btn--compact"
                         onClick={() => {
                           setGalleryTab(svc.id);
-                          const el = document.getElementById('galeria-servicos');
-                          if (el) el.scrollIntoView({ behavior: 'smooth' });
+                          scrollToSection('galeria-servicos');
                         }}
                       >
                         Ver galeria ({svc.gallery.length} fotos)
@@ -464,7 +368,7 @@ export default function App() {
 
             <div id="galeria-servicos" className="gallery-block">
               <div className="gallery-header">
-                <h3>Registros de serviços executados</h3>
+                <h3><MaskedText>Registros de serviços executados</MaskedText></h3>
                 <div className="segmented" role="tablist" aria-label="Filtrar galeria de serviços">
                   {siteData.services.map((svc) => (
                     <button
@@ -483,12 +387,12 @@ export default function App() {
               </div>
 
               <div className="gallery-grid">
-                {activeServiceGallery.map((photo, idx) => (
+                {activeServiceGallery.slice(0,4).map((photo, idx) => (
                   <button
                     key={photo.id}
                     type="button"
                     className="gallery-tile"
-                    aria-label={`Ampliar ${photo.alt}`}
+                    aria-label={idx === 3 ? "Ver mais fotos" : `Ampliar ${photo.alt}`}
                     onClick={() =>
                       openLightbox(
                         activeServiceGallery.map((p) => ({ src: p.src, title: p.alt })),
@@ -496,6 +400,7 @@ export default function App() {
                       )
                     }
                   >
+                    {idx === 3 && <span>+{activeServiceGallery.length - 4} fotos</span>}
                     <img
                       src={photo.src}
                       alt={photo.alt}
@@ -514,10 +419,9 @@ export default function App() {
         <section id="produtos" className="section section--band">
           <div className="container">
             <div className="section-head">
-              <h2 className="section-head__title">Nossos produtos</h2>
+              <h2 className="section-head__title"><MaskedText>Nossos produtos</MaskedText></h2>
               <p className="lead section-head__lead">
-                Catálogo completo de químicos para pisos, tratamento de piscinas e
-                acessórios prontos para atendimento no MS.
+                Escolha uma linha ou busque pelo nome do produto. Consulte preços e disponibilidade pelo WhatsApp.
               </p>
             </div>
 
@@ -532,7 +436,7 @@ export default function App() {
                   height="64"
                 />
                 <div className="catalog-intro__text">
-                  <h3 className="catalog-intro__title">Distribuição oficial no Mato Grosso do Sul</h3>
+                  <h3 className="catalog-intro__title"><MaskedText>Distribuição oficial no Mato Grosso do Sul</MaskedText></h3>
                   <p className="catalog-intro__sub">
                     {allProducts.length} itens disponíveis entre Pisoclean, Genco, HidroAll,
                     Organicoat, MOR e acessórios de piscina.
@@ -551,7 +455,11 @@ export default function App() {
                   className="catalog-search__input"
                   placeholder="Buscar produto ou marca..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedCategory('todos');
+                    setSearchQuery(e.target.value);
+                    setVisibleCount(INITIAL_PRODUCT_BATCH);
+                  }}
                 />
               </div>
             </div>
@@ -564,7 +472,7 @@ export default function App() {
                   role="tab"
                   aria-selected={selectedCategory === cat.id}
                   className="catalog-tab"
-                  onClick={() => setSelectedCategory(cat.id)}
+                  onClick={() => changeCategory(cat.id)}
                 >
                   {cat.name}
                   <span className="catalog-tab__count">{cat.items.length}</span>
@@ -575,7 +483,7 @@ export default function App() {
                 role="tab"
                 aria-selected={selectedCategory === 'todos'}
                 className="catalog-tab"
-                onClick={() => setSelectedCategory('todos')}
+                onClick={() => changeCategory('todos')}
               >
                 Todos os produtos
                 <span className="catalog-tab__count">{allProducts.length}</span>
@@ -672,7 +580,7 @@ export default function App() {
             <div className="about-grid">
               <div className="about-copy">
                 <div className="about-copy__rule" aria-hidden="true" />
-                <h2 className="section-head__title">Quem somos</h2>
+                <h2 className="section-head__title"><MaskedText>Quem somos</MaskedText></h2>
                 {siteData.about.bio.map((paragraph) => (
                   <p key={paragraph} className="about-copy__p">
                     {paragraph}
@@ -692,7 +600,7 @@ export default function App() {
               </div>
 
               <div className="about-copy">
-                <h3 className="section-head__title">Nossa trajetória em números</h3>
+                <h3 className="section-head__title"><MaskedText>Nossa trajetória em números</MaskedText></h3>
                 <p className="section-head__lead">
                   Resultados construídos com atendimento técnico próximo e execução
                   especializada em todo o estado.
@@ -714,7 +622,7 @@ export default function App() {
         <section id="clientes" className="section section--tight">
           <div className="container">
             <div className="section-head">
-              <h2 className="section-head__title">Nossos clientes</h2>
+              <h2 className="section-head__title"><MaskedText>Nossos clientes</MaskedText></h2>
               <p className="lead section-head__lead">
                 Empresas, redes varejistas, incorporadoras e fabricantes que confiam na
                 Ekipe Serviços.
@@ -743,7 +651,7 @@ export default function App() {
             <div className="contact-grid">
               <div className="contact-panel">
                 <div className="section-head section-head--stack" style={{ marginBottom: 0 }}>
-                  <h2 className="section-head__title">Fale conosco</h2>
+                  <h2 className="section-head__title"><MaskedText>Fale conosco</MaskedText></h2>
                   <p className="lead section-head__lead">
                     Dúvidas sobre tratamento de pisos ou pedidos de produtos? Fale direto
                     com nosso atendimento em Fátima do Sul.
@@ -936,7 +844,7 @@ export default function App() {
           type="button"
           className="back-to-top"
           aria-label="Voltar ao topo"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => scrollToSection('inicio')}
         >
           <ArrowUp size={20} />
         </button>
