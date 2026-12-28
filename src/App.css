@@ -1321,3 +1321,32 @@ html {
   from { transform: translateY(calc(100% + .16em)); }
   to { transform: translateY(0); }
 }
+
+/* Movimento da fotografia, independente do texto e dos controles. */
+.showcase { overflow: clip; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .showcase .cover {
+    animation: photo-drift 14s ease-in-out infinite alternate;
+  }
+
+  @supports (animation-timeline: view()) {
+    .showcase { view-timeline-name: --hero-view; }
+    .showcase .cover {
+      animation: photo-drift 14s ease-in-out infinite alternate,
+                 photo-depth linear both;
+      animation-timeline: auto, --hero-view;
+      animation-range: normal, exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes photo-drift {
+  from { transform: scale(1.065); }
+  to { transform: translateX(-1.6%) scale(1.15); }
+}
+
+@keyframes photo-depth {
+  from { translate: 0 -3%; }
+  to { translate: 0 3%; }
+}
