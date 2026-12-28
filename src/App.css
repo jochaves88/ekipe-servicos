@@ -1350,3 +1350,22 @@ html {
   from { translate: 0 -3%; }
   to { translate: 0 3%; }
 }
+
+::view-transition-group(photo) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(.22,.75,.22,1);
+}
+::view-transition-image-pair(photo) {
+  overflow: clip;
+  border-radius: 12px;
+}
+::view-transition-group(feature),
+::view-transition-group(panel) { animation-duration: 340ms; }
+::view-transition-new(panel),
+::view-transition-new(feature) {
+  animation: panel-arrive 340ms ease-out both;
+}
+@keyframes panel-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

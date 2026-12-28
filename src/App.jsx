@@ -1,7 +1,8 @@
+import { transitionView } from './transitionView';
 import ScrollGallery from './ScrollGallery';
 import { useScrollReveal } from './useScrollReveal';
 import { usePageScroll } from './usePageScroll';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowUp, ArrowRight, ArrowLeft,
   ChevronLeft,
@@ -40,6 +41,11 @@ function MaskedText({ children }) {
   );
 }
 
+function photoTarget(src) {
+  return document.querySelector('.lightbox__img') ||
+    Array.from(document.querySelectorAll('.story img')).find(img => img.getAttribute('src') === src);
+}
+
 export default function App() {
   useScrollReveal();
   const [heroIndex, setHeroIndex] = useState(0);
@@ -51,7 +57,15 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('todos');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [lightbox, setLightbox] = useState(null);
+  const [lightbox, updateLightbox] = useState(null);
+  const setLightbox = useCallback((value) => {
+    if (value === null) {
+      const src = lightbox.items[lightbox.index].src;
+      transitionView(() => updateLightbox(null), () => photoTarget(src), 'photo');
+    } else {
+      transitionView(() => updateLightbox(value), '.lightbox__img', 'photo');
+    }
+  }, [lightbox]);
   const scrollToSection = usePageScroll(Boolean(lightbox));
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -155,7 +169,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightbox]);
+  }, [lightbox, setLightbox]);
 
   const handleSelectBrand = (categoryKey) => {
     changeCategory(categoryKey);
@@ -163,15 +177,15 @@ export default function App() {
   };
 
   const openLightbox = (items, index) => {
-    setLightbox({ items, index });
+    transitionView(() => updateLightbox({ items, index }), () => photoTarget(items[index].src), 'photo');
   };
 
   const prevHero = () => {
-    setHeroIndex((i) => (i - 1 + heroPhotos.length) % heroPhotos.length);
+    transitionView(() => setHeroIndex((i) => (i - 1 + heroPhotos.length) % heroPhotos.length), '.showcase', 'feature');
   };
 
   const nextHero = () => {
-    setHeroIndex((i) => (i + 1) % heroPhotos.length);
+    transitionView(() => setHeroIndex((i) => (i + 1) % heroPhotos.length), '.showcase', 'feature');
   };
 
 
@@ -367,7 +381,7 @@ export default function App() {
               <div className="gallery-header">
                 <h3><MaskedText>Registros de serviços executados</MaskedText></h3>
                 <div className="segmented" role="tablist" aria-label="Filtrar galeria de serviços">
-                  <button type="button" role="tab" className="segmented__btn" aria-selected={galleryTab === 'todos'} onClick={() => setGalleryTab('todos')}>Todos</button>
+                  <button type="button" role="tab" className="segmented__btn" aria-selected={galleryTab === 'todos'} onClick={() => transitionView(() => setGalleryTab('todos'), '#galeria-servicos .story-stage')}>Todos</button>
                   {siteData.services.map((svc) => (
                     <button
                       key={svc.id}
@@ -375,7 +389,7 @@ export default function App() {
                       role="tab"
                       aria-selected={galleryTab === svc.id}
                       className="segmented__btn"
-                      onClick={() => setGalleryTab(svc.id)}
+                      onClick={() => transitionView(() => setGalleryTab(svc.id), '#galeria-servicos .story-stage')}
                     >
                       {svc.title}
                       <span className="segmented__count">{svc.gallery.length}</span>
@@ -469,7 +483,7 @@ export default function App() {
                   role="tab"
                   aria-selected={selectedCategory === cat.id}
                   className="catalog-tab"
-                  onClick={() => changeCategory(cat.id)}
+                  onClick={() => transitionView(() => changeCategory(cat.id), '#produtos .story-stage')}
                 >
                   {cat.name}
                   <span className="catalog-tab__count">{cat.items.length}</span>
@@ -480,7 +494,7 @@ export default function App() {
                 role="tab"
                 aria-selected={selectedCategory === 'todos'}
                 className="catalog-tab"
-                onClick={() => changeCategory('todos')}
+                onClick={() => transitionView(() => changeCategory('todos'), '#produtos .story-stage')}
               >
                 Todos os produtos
                 <span className="catalog-tab__count">{allProducts.length}</span>
@@ -904,3 +918,4 @@ export default function App() {
     </>
   );
 }
+
